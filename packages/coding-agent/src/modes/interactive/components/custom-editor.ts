@@ -28,6 +28,15 @@ export class CustomEditor extends Editor {
 	}
 
 	handleInput(data: string): void {
+		// Some terminals and multiplexers batch repeated Escape presses into one input chunk.
+		// Split pure multi-Escape input so double-escape logic still sees distinct interrupts.
+		if (/^\u001b{2,}$/.test(data)) {
+			for (const part of data) {
+				this.handleInput(part);
+			}
+			return;
+		}
+
 		// Check extension-registered shortcuts first
 		if (this.onExtensionShortcut?.(data)) {
 			return;
